@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <title>SSAFY AI 챗봇</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <div class="header">
+            <span>SSAFY 규정 봇</span>
+            <button class="upload-btn" onclick="toggleUpload()">문서 추가</button>
+        </div>
+
+        <!-- 업로드 패널 -->
+        <!-- ※ Step 2 핵심: JS 없이 HTML form으로 파일 업로드! -->
+        <div id="upload-panel" class="upload-panel">
+            <div class="upload-content">
+                <p>새 문서를 업로드하면 챗봇이 해당 내용도 학습합니다.</p>
+                <p class="file-types">지원 형식: .txt, .md, .pdf</p>
+
+                <!-- 핵심: form 태그로 파일 전송 -->
+                <!-- action: 서버 주소, method: POST, enctype: 파일 전송용 -->
+                <form action="http://localhost:8000/upload" method="POST" enctype="multipart/form-data">
+                    <input type="file" name="file" accept=".txt,.md,.pdf" required>
+                    <button type="submit">업로드</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="chat-window" class="chat-window">
+            <div class="message bot">안녕하세요! 궁금한 점을 물어보세요.</div>
+        </div>
+
+        <div class="input-area">
+            <input type="text" id="user-input" placeholder="질문을 입력하세요...">
+            <button onclick="sendMessage()">전송</button>
+        </div>
+    </div>
+
+    <script src="script_v2.js"></script>
+    <!-- <script src="script_v3.js"></script> -->
+    <!-- <script src="script_v4.js"></script> -->
+</body>
+
+</html>
