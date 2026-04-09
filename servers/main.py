@@ -37,7 +37,7 @@ DATA_DIR.mkdir(parents=True, exist_ok=True)
 # RAG_MODEL_NAME = 'distiluse-base-multilingual-cased-v2' # 임베딩 모델
 RAG_MODEL_NAME = 'paraphrase-multilingual-MiniLM-L12-v2'
 
-CHUNK_SIZE = 500               # 텍스트를 자를 단위 (글자 수)
+CHUNK_SIZE = 1000               # 텍스트를 자를 단위 (글자 수)
 OVERLAP = 100                   # 청킹 시 겹치는 문자열 길이
 
 SIMILARITY_THRESHOLD = 0.50    # 검색 결과로 인정할 최소 유사도 점수
