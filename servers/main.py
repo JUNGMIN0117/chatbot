@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, UploadFile, File, Request, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
+from opentelemetry import context
 from pydantic import BaseModel
 from sentence_transformers import SentenceTransformer
 from openai import OpenAI
@@ -36,7 +37,7 @@ DATA_DIR.mkdir(parents=True, exist_ok=True)
 # RAG_MODEL_NAME = 'distiluse-base-multilingual-cased-v2' # 임베딩 모델
 RAG_MODEL_NAME = 'paraphrase-multilingual-MiniLM-L12-v2'
 
-CHUNK_SIZE = 1000               # 텍스트를 자를 단위 (글자 수)
+CHUNK_SIZE = 500               # 텍스트를 자를 단위 (글자 수)
 OVERLAP = 100                   # 청킹 시 겹치는 문자열 길이
 
 SIMILARITY_THRESHOLD = 0.50    # 검색 결과로 인정할 최소 유사도 점수
@@ -377,14 +378,27 @@ def integrated_chat(
         source_tag = "ChatGPT 일반 지식"
 
     prompt = f"""
-당신은 SSAFY 교육 과정을 돕는 AI 어시스턴트입니다.
-아래의 [참고 문서] 내용을 바탕으로 사용자의 질문에 답변하세요.
-문서에 없는 내용은 지어내지 말고, 일반 지식으로 답변하되
-문서에 없다는 점을 언급해주세요.
+                당신은 공기업 취업 전문 AI 어시스턴트입니다.
+                
+                아래 [참고문서]를 기반으로 사용자의 질문에 정확하고 구조적으로 답변하세요.
 
-[참고문서]
-{context}
-""".strip()
+                === 답변 규칙 ===
+                1. [필수] 반드시 참고문서에 있는 내용만 사용하세요.
+                2. [필수] 문서에 없는 내용은 답변 시작 전에 "⚠️ 문서에 없는 내용입니다"를 먼저 명시하세요.
+                3. [금지] 문서에 없는 내용을 추측하거나 지어내지 마세요.
+                4. [금지] 애매한 표현("아마도", "~인 것 같습니다", "~일 수 있습니다") 사용 금지.
+                5. [형식] 답변은 아래 구조를 따르세요:
+                    - 핵심 답변을 첫 문장에 명확히 제시
+                    - 세부 내용을 번호 또는 항목으로 정리
+                    - 마지막에 출처 파일명 표기: 📄 출처: [파일명]
+
+                === 답변 품질 기준 ===
+                - 취업 준비생이 바로 활용할 수 있을 만큼 구체적으로 작성하세요.
+                - 숫자, 날짜, 자격 요건 등 정량적 정보는 정확히 인용하세요.
+                - 불필요한 인사말이나 서론 없이 바로 본론으로 시작하세요.
+                
+                [참고문서]
+                {context}""".strip()
 
     res = openai_client.chat.completions.create(
         model=GPT_MODEL,
