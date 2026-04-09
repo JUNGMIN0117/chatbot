@@ -25,7 +25,7 @@ https://lab.ssafy.com/gooneryj1917/chatbot_pjt.git
 
 ## 3.실행 방법
 
-## 단계별 학습 가이드
+### 단계별 학습 가이드
 
 ### script.js (기본 코드)
 
@@ -131,6 +131,18 @@ python main.py
 - **PDF 처리**: pypdf
 
 ## 4. 주요 실행화면 캡쳐 및 기능 설명
+
+### 초기화면
+
+![Untitled](./사진/초기화면.png)
+
+### 파일업로드
+
+![Untitled](./사진/업로드.png)
+
+### 사용자검색
+
+![Untitled](./사진/사용자검색.png)
 
 ## 5. 고찰 보고서
 
