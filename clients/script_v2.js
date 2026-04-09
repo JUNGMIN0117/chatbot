@@ -5,57 +5,82 @@
 // ============================================
 
 function sendMessage() {
-    const inputElement = document.getElementById("user-input");
-    const userMessage = inputElement.value;
+  const inputElement = document.getElementById("user-input");
+  const userMessage = inputElement.value;
 
-    if (userMessage === "") return;
+  if (userMessage === "") return;
 
-    addMessage("user", userMessage);
-    inputElement.value = "";
+  addMessage("user", userMessage);
+  inputElement.value = "";
 
-    fetch("http://localhost:8000/chat", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ message: userMessage })
+  fetch("http://localhost:8000/chat", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ message: userMessage }),
+  })
+    .then(function (response) {
+      return response.json();
     })
-    .then(function(response) {
-        return response.json();
+    .then(function (data) {
+      addMessage("bot", data.answer);
     })
-    .then(function(data) {
-        addMessage("bot", data.answer);
-    })
-    .catch(function(error) {
-        addMessage("bot", "서버 연결에 실패했습니다.");
+    .catch(function (error) {
+      addMessage("bot", "서버 연결에 실패했습니다.");
     });
 }
 
 function addMessage(type, text) {
-    const chatWindow = document.getElementById("chat-window");
-    const messageDiv = document.createElement("div");
-    messageDiv.className = "message " + type;
-    messageDiv.innerText = text;
-    chatWindow.appendChild(messageDiv);
-    chatWindow.scrollTop = chatWindow.scrollHeight;
+  const chatWindow = document.getElementById("chat-window");
+  const messageDiv = document.createElement("div");
+  messageDiv.className = "message " + type;
+  messageDiv.innerText = text;
+  chatWindow.appendChild(messageDiv);
+  chatWindow.scrollTop = chatWindow.scrollHeight;
 }
 
-document.getElementById("user-input").addEventListener("keypress", function(event) {
+document
+  .getElementById("user-input")
+  .addEventListener("keypress", function (event) {
     if (event.key === "Enter") {
-        sendMessage();
+      sendMessage();
     }
-});
+  });
 
 // ============================================
 // [추가] 업로드 패널 열기/닫기
 // ============================================
 
 function toggleUpload() {
-    const panel = document.getElementById("upload-panel");
-    // hidden 클래스가 있으면 제거, 없으면 추가
-    panel.classList.toggle("hidden");
+  const panel = document.getElementById("upload-panel");
+  // hidden 클래스가 있으면 제거, 없으면 추가
+  panel.classList.toggle("hidden");
 }
 
 // TODO: 03. 파일 업로드 기능을 AJAX로 구현해보자.
-
+document
+  .querySelector("#upload-panel button")
+  .addEventListener("click", async (e) => {
+    e.preventDefault();
+    const fileInfo = document.querySelector("#upload-panel input[type=file]");
+    const file = fileInfo.files[0];
+    if (!file) return;
+    const formData = new FormData();
+    formData.append("file", file);
+    try {
+      const response = await fetch("http://localhost:8000/upload", {
+        method: "POST",
+        body: formData,
+        headers: {
+          "X-Requested-With": "XMLHttpRequest",
+        },
+      });
+      const data = await response.json();
+      console.log(data);
+      addMessage("bot", data.message);
+    } catch (e) {
+      addMessage("bot", "서버 연결에 실패했습니다.");
+    }
+  });
 // END

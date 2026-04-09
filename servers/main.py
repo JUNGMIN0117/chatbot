@@ -15,13 +15,20 @@ from fastapi import FastAPI, Header, Form
 from pydantic import BaseModel
 from typing import Optional
 
-# ==========================================
+
+
+# ==========================================    
 # [설정 영역] 사용자 환경에 맞게 수정하세요.
 # ==========================================
-OPENAI_API_KEY = "YOUR_KEY_HERE"
+import os
+from dotenv import load_dotenv 
+
+load_dotenv()
+
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 GPT_MODEL = "gpt-5-nano"   # 사용할 GPT 모델명
 
-# 데이터를 읽어올 폴더 경로 (이 폴더 안에 읽을 파일이 반드시 있어야 합니다)
+# 데이터를 읽어올 폴더 경로 (이 폴더 안에 읽을 파일이 반드시 있어   야 합니다)
 DATA_DIR = Path("./data")
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -158,7 +165,7 @@ async def lifespan(app: FastAPI):
     collection = chroma_client.create_collection("ssafy_docs", metadata={"hnsw:space": "cosine"})
 
 # TODO: 05. 데이터 로딩 (PDF 포함 모든 파일) 
-    '''
+    
     print(f"2. 파일 읽는 중... [{DATA_DIR}]")
     for f in DATA_DIR.glob("*"):
         if not f.is_file(): continue
@@ -172,7 +179,7 @@ async def lifespan(app: FastAPI):
             print(f"[로드 실패] {f.name}: {e}")
 
     print(f"3. 벡터 생성 완료! (총 {len(DB)}개 청크)")
-    '''
+    
     print("준비 완료! 서버가 시작되었습니다.")
     yield # 서버 가동
     print("서버가 종료됩니다.")
@@ -181,12 +188,12 @@ async def lifespan(app: FastAPI):
 app = FastAPI(lifespan=lifespan)
 
 # TODO: 01. CORS 설정 (모든 요청 허용) - 실행되는 포트 확인 필요 
-'''
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://127.0.0.1:5500"], allow_methods=["*"], allow_headers=["*"]
 )
-'''
+
 
 # ==========================================
 # [API 0] CORS 확인
@@ -255,8 +262,8 @@ async def upload_file(request: Request, file: UploadFile = File(...)):
 
         chunks_added = 0
         # TODO: 04. 파일 업로드 시 문서를 embedding 처리해보자.
-        # chunks = chunk_text(text)
-        # chunks_added = add_to_db(chunks, file.filename)
+        chunks = chunk_text(text)
+        chunks_added = add_to_db(chunks, file.filename)
 
         # END
 
